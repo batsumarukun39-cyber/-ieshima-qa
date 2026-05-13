@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>家島テラス ゲストQ&A</title>
+
+<!-- PWA設定 -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2a7d6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="家島Q&A">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f1ec;
+    --surface: #fffdf9;
+    --surface2: #ece8e0;
+    --accent: #2a7d6e;
+    --accent2: #e87040;
+    --text: #1c1a17;
+    --text2: #5e5548;
+    --text3: #a09080;
+    --border: rgba(80,60,30,0.13);
+    --radius: 14px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ヘッダー */
+  .app-header {
+    background: var(--accent);
+    color: #fff;
+    padding: calc(12px + var(--safe-top)) 16px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .app-header-icon { font-size: 20px; }
+  .app-header-title { font-size: 15px; font-weight: 500; }
+  .app-header-sub { font-size: 11px; opacity: 0.8; margin-top: 1px; }
+
+  /* カテゴリ */
+  .categories {
+    display: flex; gap: 6px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .categories::-webkit-scrollbar { display: none; }
+  .cat-btn {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 12px; padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface); color: var(--text2);
+    cursor: pointer; transition: all 0.15s;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .cat-btn:active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* 管理パネルトグル */
+  .mgmt-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer; user-select: none;
+    flex-shrink: 0;
+  }
+  .mgmt-toggle-left { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; color: var(--text2); }
+  .mgmt-badge { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: #fff; }
+  .mgmt-body { padding: 12px 14px; display: none; border-bottom: 1px solid var(--border); background: var(--surface); flex-shrink: 0; overflow-y: auto; max-height: 50vh; }
+  .mgmt-body.open { display: block; }
+  .mgmt-fields { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .mgmt-fields input, .mgmt-fields textarea, .mgmt-fields select {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px; width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg); color: var(--text);
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .mgmt-fields textarea { min-height: 80px; resize: none; }
+  .mgmt-btn-row { display: flex; gap: 8px; }
+  .btn-add {
+    background: var(--accent); color: #fff;
+    font-size: 14px; padding: 10px 20px;
+    border-radius: 999px; border: none; cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif; font-weight: 500;
+    flex: 1;
+  }
+  .btn-cancel {
+    background: transparent; color: var(--text2);
+    font-size: 14px; padding: 10px 16px;
+    border-radius: 999px; border: 1px solid var(--border);
+    cursor: pointer; font-family: 'Noto Sans JP', sans-serif;
+  }
+  .extra-list { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .extra-item {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .extra-item-text { flex: 1; font-size: 12px; line-height: 1.6; }
+  .extra-item-q { font-weight: 500; color: var(--accent); }
+  .extra-item-a { color: var(--text2); margin-top: 2px; }
+  .extra-item-cat { font-size: 10px; color: var(--text3); }
+  .btn-del { background: transparent; border: none; color: var(--text3); cursor: pointer; font-size: 18px; padding: 0 4px; flex-shrink: 0; }
+  .empty-extra { font-size: 12px; color: var(--text3); text-align: center; padding: 10px 0; }
+  .section-label { font-size: 11px; font-weight: 500; color: var(--text3); margin-bottom: 6px; letter-spacing: 0.05em; }
+
+  /* メッセージエリア */
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 14px 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .empty-state {
+    text-align: center; color: var(--text3);
+    font-size: 13px; margin: auto; line-height: 2.2;
+  }
+  .msg-wrap { display: flex; flex-direction: column; gap: 3px; }
+  .bubble {
+    max-width: 85%; padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 14px; line-height: 1.7;
+    white-space: pre-wrap;
+  }
+  .bubble.user {
+    align-self: flex-end;
+    background: var(--accent); color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .bubble.bot {
+    align-self: flex-start;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+  .bubble.nomatch { background: #fdf0e8; color: var(--accent2); border-color: transparent; }
+  .source-label { align-self: flex-start; font-size: 10px; color: var(--text3); padding-left: 4px; }
+
+  /* 入力フッター */
+  .chat-footer {
+    display: flex; gap: 8px;
+    padding: 10px 12px calc(10px + var(--safe-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  #chat-input {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 15px; flex: 1;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    -webkit-appearance: none;
+  }
+  #chat-input:focus { border-color: var(--accent); }
+  .send-btn {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--accent); color: #fff;
+    font-size: 14px; font-weight: 500;
+    padding: 10px 18px;
+    border-radius: 999px; border: none;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .send-btn:active { background: #1f6358; }
+</style>
+</head>
+<body>
+
+<!-- ヘッダー -->
+<div class="app-header">
+  <div class="app-header-icon">🏝</div>
+  <div>
+    <div class="app-header-title">家島テラス ゲストQ&A</div>
+    <div class="app-header-sub">ヨカテラス・ハレテラス</div>
+  </div>
+</div>
+
+<!-- カテゴリ -->
+<div class="categories" id="cat-btns"></div>
+
+<!-- 管理パネル -->
+<div class="mgmt-toggle" onclick="toggleMgmt()">
+  <div class="mgmt-toggle-left">
+    ＋ Q&Aを追加・管理
+    <span class="mgmt-badge" id="extra-badge" style="display:none">0件</span>
+  </div>
+  <span id="mgmt-arrow" style="font-size:12px; color:var(--text3)">▼</span>
+</div>
+<div class="mgmt-body" id="mgmt-body">
+  <div class="mgmt-fields">
+    <div class="section-label">新しいQ&Aを追加</div>
+    <select id="new-cat">
+      <option value="🚢 アクセス">🚢 アクセス</option>
+      <option value="🔑 チェックイン">🔑 チェックイン</option>
+      <option value="🏠 施設">🏠 施設</option>
+      <option value="🍱 食事">🍱 食事</option>
+      <option value="🎣 アクティビティ">🎣 アクティビティ</option>
+      <option value="💰 料金・人数">💰 料金・人数</option>
+      <option value="📋 ルール">📋 ルール</option>
+      <option value="💡 その他">💡 その他</option>
+    </select>
+    <input type="text" id="new-q" placeholder="質問（例：ペットは連れて行けますか？）" />
+    <textarea id="new-a" placeholder="回答を入力してください"></textarea>
+  </div>
+  <div class="mgmt-btn-row">
+    <button class="btn-add" onclick="addExtra()">追加して保存</button>
+    <button class="btn-cancel" onclick="clearForm()">クリア</button>
+  </div>
+  <div class="extra-list" id="extra-list"></div>
+</div>
+
+<!-- メッセージ -->
+<div id="messages">
+  <div class="empty-state">カテゴリボタンを押すか<br>下から質問してみてください 🌊</div>
+</div>
+
+<!-- 入力フッター -->
+<div class="chat-footer">
+  <input type="text" id="chat-input" placeholder="例：チェックインは何時？" onkeydown="if(event.key==='Enter')send()" />
+  <button class="send-btn" onclick="send()">送信</button>
+</div>
+
+<script>
+// Service Worker登録
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+const QA_BUILTIN = [
+  { cat: "🚢 アクセス", q: "車で行けますか？", a: "家島は離島のため車での乗り入れはできません。姫路港から船でお越しください。船のチケットは当日、港の券売機でご購入いただけます（予約不要）。" },
+  { cat: "🚢 アクセス", q: "姫路港に駐車場はありますか？", a: "はい、姫路港の駐車場をご利用ください。" },
+  { cat: "🚢 アクセス", q: "船はどこに着きますか？", a: "最寄りの港は「真浦港」です。チェックイン当日、姫路港でチケットを購入されたらお電話ください（080-5662-6642）。真浦港までお迎えに伺います。" },
+  { cat: "🔑 チェックイン", q: "チェックインは何時ですか？", a: "15時〜19時です。19時以降は時間外対応として2,000円/時間いただきます。" },
+  { cat: "🔑 チェックイン", q: "アーリーチェックインは可能ですか？", a: "状況によって対応可能な場合があります。希望の場合は事前にご連絡ください。" },
+  { cat: "🔑 チェックイン", q: "チェックアウト前に荷物を預かってもらえますか？", a: "チェックイン前・チェックアウト後の荷物は「家島港ふれあいプラザ」内の手荷物預かり（1個100円）をご利用ください。" },
+  { cat: "🔑 チェックイン", q: "全員揃ってからチェックインが必要ですか？", a: "原則はそうですが、事前にご相談いただければ柔軟に対応します。" },
+  { cat: "🏠 施設", q: "施設に階段はありますか？", a: "ハレテラスは70段の階段を登った先にあります（ビル約3.5階相当）。同行者にも事前にお伝えください。ヨカテラスは玄関まで数段程度です。" },
+  { cat: "🏠 施設", q: "キッチン用品・備品は何がありますか？", a: "鍋・フライパン・炊飯器・電子レンジ・IHコンロ・食器用洗剤・スポンジなど一般的な調理器具が揃っています。詳細はリスティングページの「お部屋について」をご確認ください。" },
+  { cat: "🏠 施設", q: "洗濯機はありますか？洗剤は？", a: "連泊の場合は洗濯機・洗剤をご用意しています。" },
+  { cat: "🏠 施設", q: "BBQはできますか？", a: "敷地内は火気厳禁のため、炭火BBQは禁止です。屋外型の電気式グリル（LOGOSエレグリル）を3,300円でレンタルしています。2時間を超えるとヒューズが飛ぶため、一度冷ましてからご使用ください。" },
+  { cat: "🏠 施設", q: "喫煙はできますか？", a: "敷地内は禁煙です。階段部分など敷地外でお願いします。携帯灰皿をご持参ください。" },
+  { cat: "🏠 施設", q: "楽器は持ち込めますか？", a: "ヨカテラスは不可です。ハレテラスは日中（10〜16時目安）に窓を閉めた状態であれば、音量に配慮の上で相談可能です。" },
+  { cat: "🍱 食事", q: "ケータリングはありますか？", a: "お刺身盛り合わせ（4〜6名分・6,600円）、BBQセット（4〜6名分・12,550円、コンロ代込み）などをご用意しています。5日前までにご注文ください。" },
+  { cat: "🍱 食事", q: "食材の持ち込みはできますか？", a: "もちろん可能です。施設には調理油・塩こしょうをご用意しています。" },
+  { cat: "🍱 食事", q: "島内にスーパーやコンビニはありますか？", a: "ありません。小規模な個人商店があり、最低限の食材・日用品を購入できます。日曜日は多くの店が定休です。ATMは家島郵便局（徒歩10〜13分）にあります。" },
+  { cat: "🍱 食事", q: "外食できる店はありますか？", a: "飲食店はいくつかありますが、その日の予約分しか仕入れないお店も多く、夜は予約必須です。GW・お盆などの繁忙期は早めの予約を強くおすすめします。" },
+  { cat: "🎣 アクティビティ", q: "釣りはできますか？", a: "島内ほぼどこでも可能です（定期船の桟橋・貨物船停泊場所は禁止）。サビキ釣りセットのレンタルあり（3,300円/本）。生き餌の取り扱いはありません。" },
+  { cat: "🎣 アクティビティ", q: "SUP・カヤックはできますか？", a: "家島B&G海洋センター（079-325-1000）で体験可能です。要予約。山越えになるため、予約時に送迎をお願いするのがおすすめです。" },
+  { cat: "🎣 アクティビティ", q: "自転車は借りられますか？", a: "真浦港そばのふれあいプラザや観光事業組合（079-325-8777）でレンタルできます。GW・夏季は非常に混み合うため、事前予約を強くおすすめします。" },
+  { cat: "💰 料金・人数", q: "定員を超えた場合の追加料金は？", a: "施設の設定定員を超える場合、1名あたり追加料金が発生します（目安3,500〜5,000円/名）。事前にご相談ください。" },
+  { cat: "💰 料金・人数", q: "人数変更はできますか？", a: "Airbnbのアプリ・サイト上からゲスト側で変更できます。3日前までの手続きをお願いしています。" },
+  { cat: "📋 ルール", q: "夜は賑やかにしてもいいですか？", a: "22時以降は騒音禁止です。ヨカテラスは特に近隣住宅が密接しており、格別の配慮が必要です。賑やかに過ごされたい方はハレテラスの方が向いています。" },
+  { cat: "📋 ルール", q: "火気・花火はできますか？", a: "敷地内は火気厳禁のため、炭火BBQ・花火はできません。" },
+  { cat: "💡 その他", q: "小さな子どもや乳幼児の対応は？", a: "おむつ専用ごみ箱を無料で準備します。事前にお知らせください。0〜2歳は料金無料です。" },
+  { cat: "💡 その他", q: "事前に荷物を送ることはできますか？", a: "常温保管できるものに限り、チェックイン前日着の日付指定で受け取り可能です。送付先は「〒672-0101 兵庫県姫路市家島町真浦450-7 家島ヨカテラス（またはハレテラス）」です。" },
+  { cat: "💡 その他", q: "台風など自然災害でキャンセルはできますか？", a: "公共交通機関が止まって物理的に来られない場合に限り、直前キャンセルも対応します。それ以外はAirbnbのキャンセルポリシーに準じます。" },
+];
+
+const STORAGE_KEY = 'ieshima_extra_qa';
+function loadExtra() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } }
+function saveExtra(arr) { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+function allQA() { return [...QA_BUILTIN, ...loadExtra()]; }
+
+let mgmtOpen = false;
+function toggleMgmt() {
+  mgmtOpen = !mgmtOpen;
+  document.getElementById('mgmt-body').classList.toggle('open', mgmtOpen);
+  document.getElementById('mgmt-arrow').textContent = mgmtOpen ? '▲' : '▼';
+  if (mgmtOpen) renderExtraList();
+}
+
+function clearForm() {
+  document.getElementById('new-q').value = '';
+  document.getElementById('new-a').value = '';
+}
+
+function addExtra() {
+  const cat = document.getElementById('new-cat').value;
+  const q = document.getElementById('new-q').value.trim();
+  const a = document.getElementById('new-a').value.trim();
+  if (!q || !a) { alert('質問と回答を入力してください'); return; }
+  const extras = loadExtra();
+  extras.push({ cat, q, a });
+  saveExtra(extras);
+  clearForm();
+  updateBadge();
+  renderExtraList();
+  rebuildCatButtons();
+}
+
+function deleteExtra(idx) {
+  const extras = loadExtra();
+  extras.splice(idx, 1);
+  saveExtra(extras);
+  updateBadge();
+  renderExtraList();
+  rebuildCatButtons();
+}
+
+function renderExtraList() {
+  const extras = loadExtra();
+  const list = document.getElementById('extra-list');
+  if (!extras.length) { list.innerHTML = '<div class="empty-extra">追加Q&Aはまだありません</div>'; return; }
+  list.innerHTML = extras.map((e, i) => `
+    <div class="extra-item">
+      <div class="extra-item-text">
+        <div class="extra-item-cat">${e.cat}</div>
+        <div class="extra-item-q">Q: ${e.q}</div>
+        <div class="extra-item-a">A: ${e.a}</div>
+      </div>
+      <button class="btn-del" onclick="deleteExtra(${i})">×</button>
+    </div>`).join('');
+}
+
+function updateBadge() {
+  const extras = loadExtra();
+  const badge = document.getElementById('extra-badge');
+  badge.textContent = extras.length + '件';
+  badge.style.display = extras.length ? '' : 'none';
+}
+
+function rebuildCatButtons() {
+  const cats = [...new Set(allQA().map(e => e.cat))];
+  const div = document.getElementById('cat-btns');
+  div.innerHTML = '';
+  cats.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn';
+    btn.textContent = cat;
+    btn.onclick = () => filterCat(cat);
+    div.appendChild(btn);
+  });
+}
+
+function filterCat(cat) {
+  const items = allQA().filter(e => e.cat === cat);
+  addMsg('bot', `【${cat}】\n\n` + items.map(e => `Q: ${e.q}\nA: ${e.a}`).join('\n\n'), null);
+}
+
+function score(q1, q2) {
+  const n = s => s.toLowerCase().replace(/[？?。、！!「」]/g, '').trim();
+  const a = n(q1), b = n(q2);
+  const sa = new Set(a.split(''));
+  const sb = new Set(b.split(''));
+  let overlap = 0;
+  sa.forEach(c => { if (c !== ' ' && sb.has(c)) overlap++; });
+  const charScore = overlap / Math.max(sa.size, sb.size, 1);
+  const wa = a.split(/\s+/).filter(Boolean);
+  const wb = new Set(b.split(/\s+/).filter(Boolean));
+  const wordScore = wa.filter(w => wb.has(w)).length / Math.max(wa.length, wb.size, 1);
+  return charScore * 0.5 + wordScore * 0.5;
+}
+
+function findMatches(q) {
+  return allQA().map(e => ({ ...e, s: score(q, e.q) }))
+    .sort((a, b) => b.s - a.s).filter(e => e.s > 0.22).slice(0, 2);
+}
+
+function addMsg(role, text, sourceQ) {
+  const msgs = document.getElementById('messages');
+  const empty = msgs.querySelector('.empty-state');
+  if (empty) empty.remove();
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-wrap';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble ' + role + (role === 'bot' && sourceQ === null && !text.startsWith('【') ? ' nomatch' : '');
+  bubble.textContent = text;
+  wrap.appendChild(bubble);
+  if (sourceQ) {
+    const lbl = document.createElement('div');
+    lbl.className = 'source-label';
+    lbl.textContent = '参照: 「' + sourceQ.slice(0, 22) + (sourceQ.length > 22 ? '…' : '') + '」';
+    wrap.appendChild(lbl);
+  }
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function send() {
+  const input = document.getElementById('chat-input');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  addMsg('user', q, undefined);
+  setTimeout(() => {
+    const matches = findMatches(q);
+    if (!matches.length) {
+      addMsg('bot', '申し訳ありません、この質問への回答が見つかりませんでした。\nお気軽にお電話ください：080-5662-6642', null);
+    } else {
+      addMsg('bot', matches[0].a, matches[0].q);
+    }
+  }, 200);
+}
+
+rebuildCatButtons();
+updateBadge();
+</script>
+</body>
+</html>
