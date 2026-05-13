@@ -17,115 +17,54 @@
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #f4f1ec;
-    --surface: #fffdf9;
-    --surface2: #ece8e0;
-    --accent: #2a7d6e;
-    --accent2: #e87040;
-    --text: #1c1a17;
-    --text2: #5e5548;
-    --text3: #a09080;
-    --border: rgba(80,60,30,0.13);
-    --radius: 14px;
+    --bg: #f4f1ec; --surface: #fffdf9; --surface2: #ece8e0;
+    --accent: #2a7d6e; --accent2: #e87040;
+    --text: #1c1a17; --text2: #5e5548; --text3: #a09080;
+    --border: rgba(80,60,30,0.13); --radius: 14px;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
+  html, body { height: 100%; overflow: hidden; }
+  body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
 
-  html, body {
-    height: 100%;
-    overflow: hidden;
-  }
-
-  body {
-    font-family: 'Noto Sans JP', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* ヘッダー */
-  .app-header {
-    background: var(--accent);
-    color: #fff;
-    padding: calc(12px + var(--safe-top)) 16px 12px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-shrink: 0;
-  }
+  .app-header { background: var(--accent); color: #fff; padding: calc(12px + var(--safe-top)) 16px 12px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
   .app-header-icon { font-size: 20px; }
   .app-header-title { font-size: 15px; font-weight: 500; }
   .app-header-sub { font-size: 11px; opacity: 0.8; margin-top: 1px; }
 
-  /* カテゴリ */
-  .categories {
-    display: flex; gap: 6px;
-    padding: 10px 12px;
-    overflow-x: auto;
-    background: var(--surface2);
-    border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
+  .categories { display: flex; gap: 6px; padding: 10px 12px; overflow-x: auto; background: var(--surface2); border-bottom: 1px solid var(--border); flex-shrink: 0; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .categories::-webkit-scrollbar { display: none; }
-  .cat-btn {
-    font-family: 'Noto Sans JP', sans-serif;
-    font-size: 12px; padding: 5px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface); color: var(--text2);
-    cursor: pointer; transition: all 0.15s;
-    white-space: nowrap; flex-shrink: 0;
-  }
+  .cat-btn { font-family: 'Noto Sans JP', sans-serif; font-size: 12px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text2); cursor: pointer; white-space: nowrap; flex-shrink: 0; }
   .cat-btn:active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-  /* 管理パネルトグル */
-  .mgmt-toggle {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 14px;
-    background: var(--surface2);
-    border-bottom: 1px solid var(--border);
-    cursor: pointer; user-select: none;
-    flex-shrink: 0;
-  }
+  .mgmt-toggle { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--surface2); border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; flex-shrink: 0; }
   .mgmt-toggle-left { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; color: var(--text2); }
   .mgmt-badge { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: #fff; }
-  .mgmt-body { padding: 12px 14px; display: none; border-bottom: 1px solid var(--border); background: var(--surface); flex-shrink: 0; overflow-y: auto; max-height: 50vh; }
+  .mgmt-body { padding: 12px 14px; display: none; border-bottom: 1px solid var(--border); background: var(--surface); flex-shrink: 0; overflow-y: auto; max-height: 55vh; }
   .mgmt-body.open { display: block; }
+
+  .token-section { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+  .token-row { display: flex; gap: 6px; align-items: center; }
+  .token-row input { font-family: 'Noto Sans JP', sans-serif; font-size: 13px; flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); outline: none; -webkit-appearance: none; }
+  .btn-token { font-family: 'Noto Sans JP', sans-serif; background: var(--text2); color: #fff; font-size: 12px; padding: 8px 12px; border-radius: 8px; border: none; cursor: pointer; white-space: nowrap; }
+  .token-status { font-size: 11px; margin-top: 6px; }
+  .token-status.ok { color: var(--accent); }
+  .token-status.err { color: var(--accent2); }
+
   .mgmt-fields { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-  .mgmt-fields input, .mgmt-fields textarea, .mgmt-fields select {
-    font-family: 'Noto Sans JP', sans-serif;
-    font-size: 14px; width: 100%;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--bg); color: var(--text);
-    outline: none;
-    -webkit-appearance: none;
-  }
+  .mgmt-fields input, .mgmt-fields textarea, .mgmt-fields select { font-family: 'Noto Sans JP', sans-serif; font-size: 14px; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); outline: none; -webkit-appearance: none; }
   .mgmt-fields textarea { min-height: 80px; resize: none; }
   .mgmt-btn-row { display: flex; gap: 8px; }
-  .btn-add {
-    background: var(--accent); color: #fff;
-    font-size: 14px; padding: 10px 20px;
-    border-radius: 999px; border: none; cursor: pointer;
-    font-family: 'Noto Sans JP', sans-serif; font-weight: 500;
-    flex: 1;
-  }
-  .btn-cancel {
-    background: transparent; color: var(--text2);
-    font-size: 14px; padding: 10px 16px;
-    border-radius: 999px; border: 1px solid var(--border);
-    cursor: pointer; font-family: 'Noto Sans JP', sans-serif;
-  }
+  .btn-add { background: var(--accent); color: #fff; font-size: 14px; padding: 10px 20px; border-radius: 999px; border: none; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; font-weight: 500; flex: 1; }
+  .btn-add:disabled { background: #aaa; cursor: not-allowed; }
+  .btn-cancel { background: transparent; color: var(--text2); font-size: 14px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border); cursor: pointer; font-family: 'Noto Sans JP', sans-serif; }
+  .save-status { font-size: 12px; margin-top: 8px; text-align: center; min-height: 18px; }
+  .save-status.ok { color: var(--accent); }
+  .save-status.err { color: var(--accent2); }
+  .save-status.loading { color: var(--text3); }
+
   .extra-list { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-  .extra-item {
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 10px; padding: 10px 12px;
-    display: flex; align-items: flex-start; gap: 8px;
-  }
+  .extra-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; align-items: flex-start; gap: 8px; }
   .extra-item-text { flex: 1; font-size: 12px; line-height: 1.6; }
   .extra-item-q { font-weight: 500; color: var(--accent); }
   .extra-item-a { color: var(--text2); margin-top: 2px; }
@@ -134,73 +73,24 @@
   .empty-extra { font-size: 12px; color: var(--text3); text-align: center; padding: 10px 0; }
   .section-label { font-size: 11px; font-weight: 500; color: var(--text3); margin-bottom: 6px; letter-spacing: 0.05em; }
 
-  /* メッセージエリア */
-  #messages {
-    flex: 1;
-    overflow-y: auto;
-    display: flex; flex-direction: column; gap: 10px;
-    padding: 14px 12px;
-    -webkit-overflow-scrolling: touch;
-  }
-  .empty-state {
-    text-align: center; color: var(--text3);
-    font-size: 13px; margin: auto; line-height: 2.2;
-  }
+  #messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px 12px; -webkit-overflow-scrolling: touch; }
+  .empty-state { text-align: center; color: var(--text3); font-size: 13px; margin: auto; line-height: 2.2; }
   .msg-wrap { display: flex; flex-direction: column; gap: 3px; }
-  .bubble {
-    max-width: 85%; padding: 10px 14px;
-    border-radius: 16px;
-    font-size: 14px; line-height: 1.7;
-    white-space: pre-wrap;
-  }
-  .bubble.user {
-    align-self: flex-end;
-    background: var(--accent); color: #fff;
-    border-bottom-right-radius: 4px;
-  }
-  .bubble.bot {
-    align-self: flex-start;
-    background: var(--surface); color: var(--text);
-    border: 1px solid var(--border);
-    border-bottom-left-radius: 4px;
-  }
+  .bubble { max-width: 85%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+  .bubble.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+  .bubble.bot { align-self: flex-start; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
   .bubble.nomatch { background: #fdf0e8; color: var(--accent2); border-color: transparent; }
   .source-label { align-self: flex-start; font-size: 10px; color: var(--text3); padding-left: 4px; }
 
-  /* 入力フッター */
-  .chat-footer {
-    display: flex; gap: 8px;
-    padding: 10px 12px calc(10px + var(--safe-bottom));
-    background: var(--surface);
-    border-top: 1px solid var(--border);
-    flex-shrink: 0;
-  }
-  #chat-input {
-    font-family: 'Noto Sans JP', sans-serif;
-    font-size: 15px; flex: 1;
-    padding: 10px 16px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--text);
-    outline: none;
-    -webkit-appearance: none;
-  }
+  .chat-footer { display: flex; gap: 8px; padding: 10px 12px calc(10px + var(--safe-bottom)); background: var(--surface); border-top: 1px solid var(--border); flex-shrink: 0; }
+  #chat-input { font-family: 'Noto Sans JP', sans-serif; font-size: 15px; flex: 1; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--text); outline: none; -webkit-appearance: none; }
   #chat-input:focus { border-color: var(--accent); }
-  .send-btn {
-    font-family: 'Noto Sans JP', sans-serif;
-    background: var(--accent); color: #fff;
-    font-size: 14px; font-weight: 500;
-    padding: 10px 18px;
-    border-radius: 999px; border: none;
-    cursor: pointer; flex-shrink: 0;
-  }
+  .send-btn { font-family: 'Noto Sans JP', sans-serif; background: var(--accent); color: #fff; font-size: 14px; font-weight: 500; padding: 10px 18px; border-radius: 999px; border: none; cursor: pointer; flex-shrink: 0; }
   .send-btn:active { background: #1f6358; }
 </style>
 </head>
 <body>
 
-<!-- ヘッダー -->
 <div class="app-header">
   <div class="app-header-icon">🏝</div>
   <div>
@@ -209,10 +99,8 @@
   </div>
 </div>
 
-<!-- カテゴリ -->
 <div class="categories" id="cat-btns"></div>
 
-<!-- 管理パネル -->
 <div class="mgmt-toggle" onclick="toggleMgmt()">
   <div class="mgmt-toggle-left">
     ＋ Q&Aを追加・管理
@@ -220,7 +108,17 @@
   </div>
   <span id="mgmt-arrow" style="font-size:12px; color:var(--text3)">▼</span>
 </div>
+
 <div class="mgmt-body" id="mgmt-body">
+  <div class="token-section">
+    <div class="section-label">🔑 GitHub トークン設定（初回のみ）</div>
+    <div class="token-row">
+      <input type="password" id="token-input" placeholder="ghp_xxxxxxxxxxxxx" />
+      <button class="btn-token" onclick="saveToken()">保存</button>
+    </div>
+    <div class="token-status" id="token-status"></div>
+  </div>
+
   <div class="mgmt-fields">
     <div class="section-label">新しいQ&Aを追加</div>
     <select id="new-cat">
@@ -237,28 +135,32 @@
     <textarea id="new-a" placeholder="回答を入力してください"></textarea>
   </div>
   <div class="mgmt-btn-row">
-    <button class="btn-add" onclick="addExtra()">追加して保存</button>
+    <button class="btn-add" id="btn-add" onclick="addExtra()">追加してGitHubに保存</button>
     <button class="btn-cancel" onclick="clearForm()">クリア</button>
   </div>
+  <div class="save-status" id="save-status"></div>
   <div class="extra-list" id="extra-list"></div>
 </div>
 
-<!-- メッセージ -->
 <div id="messages">
   <div class="empty-state">カテゴリボタンを押すか<br>下から質問してみてください 🌊</div>
 </div>
 
-<!-- 入力フッター -->
 <div class="chat-footer">
   <input type="text" id="chat-input" placeholder="例：チェックインは何時？" onkeydown="if(event.key==='Enter')send()" />
   <button class="send-btn" onclick="send()">送信</button>
 </div>
 
 <script>
-// Service Worker登録
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
+
+const GITHUB_USER = 'batsumarukun39-cyber';
+const GITHUB_REPO = '-ieshima-qa';
+const GITHUB_FILE = 'extra_qa.json';
+const GITHUB_BRANCH = 'main';
+const TOKEN_KEY = 'gh_token';
 
 const QA_BUILTIN = [
   { cat: "🚢 アクセス", q: "車で行けますか？", a: "家島は離島のため車での乗り入れはできません。姫路港から船でお越しください。船のチケットは当日、港の券売機でご購入いただけます（予約不要）。" },
@@ -290,17 +192,81 @@ const QA_BUILTIN = [
   { cat: "💡 その他", q: "台風など自然災害でキャンセルはできますか？", a: "公共交通機関が止まって物理的に来られない場合に限り、直前キャンセルも対応します。それ以外はAirbnbのキャンセルポリシーに準じます。" },
 ];
 
-const STORAGE_KEY = 'ieshima_extra_qa';
-function loadExtra() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } }
-function saveExtra(arr) { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
-function allQA() { return [...QA_BUILTIN, ...loadExtra()]; }
+function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+
+function saveToken() {
+  const val = document.getElementById('token-input').value.trim();
+  const st = document.getElementById('token-status');
+  if (!val.startsWith('ghp_') && !val.startsWith('github_pat_')) {
+    st.textContent = '⚠ トークンの形式が正しくありません（ghp_ で始まります）';
+    st.className = 'token-status err'; return;
+  }
+  localStorage.setItem(TOKEN_KEY, val);
+  st.textContent = '✓ トークンを保存しました';
+  st.className = 'token-status ok';
+  document.getElementById('token-input').value = '';
+}
+
+let extraFileSha = null;
+
+async function fetchExtraFromGitHub() {
+  try {
+    const token = getToken();
+    const headers = { 'Accept': 'application/vnd.github+json' };
+    if (token) headers['Authorization'] = `token ${token}`;
+    const res = await fetch(
+      `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${GITHUB_FILE}?ref=${GITHUB_BRANCH}&t=${Date.now()}`,
+      { headers }
+    );
+    if (res.status === 404) return [];
+    if (!res.ok) return loadLocalCache();
+    const data = await res.json();
+    extraFileSha = data.sha;
+    const decoded = JSON.parse(atob(data.content.replace(/\n/g, '')));
+    localStorage.setItem('extra_qa_cache', JSON.stringify(decoded));
+    return decoded;
+  } catch {
+    return loadLocalCache();
+  }
+}
+
+function loadLocalCache() {
+  try { return JSON.parse(localStorage.getItem('extra_qa_cache') || '[]'); } catch { return []; }
+}
+
+async function saveExtraToGitHub(arr) {
+  const token = getToken();
+  if (!token) throw new Error('トークンが設定されていません');
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(arr, null, 2))));
+  const body = { message: 'Update extra_qa.json', content, branch: GITHUB_BRANCH };
+  if (extraFileSha) body.sha = extraFileSha;
+  const res = await fetch(
+    `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${GITHUB_FILE}`,
+    {
+      method: 'PUT',
+      headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }
+  );
+  if (!res.ok) { const e = await res.json(); throw new Error(e.message || '保存失敗'); }
+  const data = await res.json();
+  extraFileSha = data.content.sha;
+  localStorage.setItem('extra_qa_cache', JSON.stringify(arr));
+}
+
+let extraQA = [];
+function allQA() { return [...QA_BUILTIN, ...extraQA]; }
 
 let mgmtOpen = false;
 function toggleMgmt() {
   mgmtOpen = !mgmtOpen;
   document.getElementById('mgmt-body').classList.toggle('open', mgmtOpen);
   document.getElementById('mgmt-arrow').textContent = mgmtOpen ? '▲' : '▼';
-  if (mgmtOpen) renderExtraList();
+  if (mgmtOpen) {
+    renderExtraList();
+    const st = document.getElementById('token-status');
+    if (getToken()) { st.textContent = '✓ トークン設定済み'; st.className = 'token-status ok'; }
+  }
 }
 
 function clearForm() {
@@ -308,34 +274,47 @@ function clearForm() {
   document.getElementById('new-a').value = '';
 }
 
-function addExtra() {
+async function addExtra() {
   const cat = document.getElementById('new-cat').value;
   const q = document.getElementById('new-q').value.trim();
   const a = document.getElementById('new-a').value.trim();
+  const st = document.getElementById('save-status');
   if (!q || !a) { alert('質問と回答を入力してください'); return; }
-  const extras = loadExtra();
-  extras.push({ cat, q, a });
-  saveExtra(extras);
-  clearForm();
-  updateBadge();
-  renderExtraList();
-  rebuildCatButtons();
+  if (!getToken()) { st.textContent = '⚠ 先にGitHubトークンを設定してください'; st.className = 'save-status err'; return; }
+  const btn = document.getElementById('btn-add');
+  btn.disabled = true;
+  st.textContent = '保存中...'; st.className = 'save-status loading';
+  try {
+    const updated = [...extraQA, { cat, q, a }];
+    await saveExtraToGitHub(updated);
+    extraQA = updated;
+    clearForm(); updateBadge(); renderExtraList(); rebuildCatButtons();
+    st.textContent = '✓ GitHubに保存しました！'; st.className = 'save-status ok';
+  } catch (e) {
+    st.textContent = '⚠ 保存失敗: ' + e.message; st.className = 'save-status err';
+  } finally { btn.disabled = false; }
 }
 
-function deleteExtra(idx) {
-  const extras = loadExtra();
-  extras.splice(idx, 1);
-  saveExtra(extras);
-  updateBadge();
-  renderExtraList();
-  rebuildCatButtons();
+async function deleteExtra(idx) {
+  const st = document.getElementById('save-status');
+  if (!getToken()) { st.textContent = '⚠ トークンが必要です'; st.className = 'save-status err'; return; }
+  st.textContent = '削除中...'; st.className = 'save-status loading';
+  try {
+    const updated = extraQA.filter((_, i) => i !== idx);
+    await saveExtraToGitHub(updated);
+    extraQA = updated;
+    updateBadge(); renderExtraList(); rebuildCatButtons();
+    st.textContent = '✓ 削除しました'; st.className = 'save-status ok';
+  } catch (e) {
+    st.textContent = '⚠ 削除失敗: ' + e.message; st.className = 'save-status err';
+  }
 }
 
 function renderExtraList() {
-  const extras = loadExtra();
   const list = document.getElementById('extra-list');
-  if (!extras.length) { list.innerHTML = '<div class="empty-extra">追加Q&Aはまだありません</div>'; return; }
-  list.innerHTML = extras.map((e, i) => `
+  if (!extraQA.length) { list.innerHTML = '<div class="empty-extra">追加Q&Aはまだありません</div>'; return; }
+  list.innerHTML = '<div class="section-label" style="margin-top:12px">追加済みQ&A（GitHub保存済み）</div>' +
+    extraQA.map((e, i) => `
     <div class="extra-item">
       <div class="extra-item-text">
         <div class="extra-item-cat">${e.cat}</div>
@@ -347,10 +326,9 @@ function renderExtraList() {
 }
 
 function updateBadge() {
-  const extras = loadExtra();
   const badge = document.getElementById('extra-badge');
-  badge.textContent = extras.length + '件';
-  badge.style.display = extras.length ? '' : 'none';
+  badge.textContent = extraQA.length + '件';
+  badge.style.display = extraQA.length ? '' : 'none';
 }
 
 function rebuildCatButtons() {
@@ -374,13 +352,11 @@ function filterCat(cat) {
 function score(q1, q2) {
   const n = s => s.toLowerCase().replace(/[？?。、！!「」]/g, '').trim();
   const a = n(q1), b = n(q2);
-  const sa = new Set(a.split(''));
-  const sb = new Set(b.split(''));
+  const sa = new Set(a.split('')), sb = new Set(b.split(''));
   let overlap = 0;
   sa.forEach(c => { if (c !== ' ' && sb.has(c)) overlap++; });
   const charScore = overlap / Math.max(sa.size, sb.size, 1);
-  const wa = a.split(/\s+/).filter(Boolean);
-  const wb = new Set(b.split(/\s+/).filter(Boolean));
+  const wa = a.split(/\s+/).filter(Boolean), wb = new Set(b.split(/\s+/).filter(Boolean));
   const wordScore = wa.filter(w => wb.has(w)).length / Math.max(wa.length, wb.size, 1);
   return charScore * 0.5 + wordScore * 0.5;
 }
@@ -426,8 +402,15 @@ function send() {
   }, 200);
 }
 
-rebuildCatButtons();
-updateBadge();
+// 起動時：ローカルキャッシュで即表示→GitHubから最新取得
+(async () => {
+  extraQA = loadLocalCache();
+  rebuildCatButtons();
+  updateBadge();
+  extraQA = await fetchExtraFromGitHub();
+  rebuildCatButtons();
+  updateBadge();
+})();
 </script>
 </body>
 </html>
